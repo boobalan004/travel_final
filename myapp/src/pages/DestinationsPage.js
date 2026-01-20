@@ -7,6 +7,7 @@ import FilterBar from '../components/FilterBar';
 import SkeletonLoader from '../components/SkeletonLoader';
 import EmptyState from '../components/EmptyState';
 import GenericToast from '../components/GenericToast';
+import { BACKEND_URL } from '../config/api';
 
 function DestinationsPage() {
   const [destinations, setDestinations] = useState([]);
@@ -37,11 +38,10 @@ function DestinationsPage() {
 
   // Fallback popular destinations to ensure the page shows a minimum number
   const fallbackDestinations = [
-    { id: 'f-paris', name: 'Paris', country: 'France', description: 'The City of Light and endless romance', price: '1399', image: '/paris.jpg', rating: 4.9, reviews: 4156 },
-    { id: 'f-tokyo', name: 'Tokyo', country: 'Japan', description: 'Modern energy meets ancient tradition', price: '1599', image: '/tokyo.jpg', rating: 4.8, reviews: 2687 },
+    { id: 'f-paris', name: 'Paris', country: 'France', description: 'The City of Light and endless romance', price: '1399', image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&h=900&fit=crop&q=80&auto=format', rating: 4.9, reviews: 4156 },
+    { id: 'f-tokyo', name: 'Tokyo', country: 'Japan', description: 'Modern energy meets ancient tradition', price: '1599', image: 'https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=1200&h=900&fit=crop&q=80&auto=format', rating: 4.8, reviews: 2687 },
     { id: 'f-newyork', name: 'New York', country: 'United States', description: 'The city that never sleeps', price: '1299', image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&h=600&fit=crop', rating: 4.7, reviews: 3892 },
     { id: 'f-london', name: 'London', country: 'United Kingdom', description: 'Historic sights and modern culture', price: '1499', image: 'https://images.unsplash.com/photo-1505765051173-6f6b6f3d6b8b?w=800&h=600&fit=crop', rating: 4.8, reviews: 3021 },
-    { id: 'f-sydney', name: 'Sydney', country: 'Australia', description: 'Beaches, harbors and sunny escapes', price: '1399', image: '/sydney.jpg', rating: 4.7, reviews: 2174 },
     { id: 'f-barcelona', name: 'Barcelona', country: 'Spain', description: "Gaudí architecture and Mediterranean beaches", price: '1199', image: '/barcelona.jpg', rating: 4.6, reviews: 1987 },
     { id: 'f-istanbul', name: 'Istanbul', country: 'Turkey', description: 'A crossroads of cultures with historic bazaars', price: '999', image: 'https://images.unsplash.com/photo-1543349682-5f6f4f8c1a3b?w=800&h=600&fit=crop', rating: 4.5, reviews: 1743 },
     { id: 'f-bangkok', name: 'Bangkok', country: 'Thailand', description: 'Vibrant street life and ornate temples', price: '899', image: 'https://images.unsplash.com/photo-1505765051173-6f6b6f3d6b8b?w=800&h=600&fit=crop', rating: 4.4, reviews: 2560 },
@@ -57,7 +57,7 @@ function DestinationsPage() {
   const fetchDestinations = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('http://localhost:5000/api/destinations');
+      const response = await axios.get(`${BACKEND_URL}/api/destinations`);
       const fetched = response.data.data || [];
 
       // If backend returned fewer than 9 destinations, append non-duplicate fallbacks

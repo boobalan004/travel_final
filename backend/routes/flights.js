@@ -39,18 +39,6 @@ const flights = [
     seats: 60,
     currency: 'INR'
   },
-  {
-    id: 4,
-    airline: 'Express Travel',
-    departure: 'Sydney (SYD)',
-    arrival: 'Dubai (DXB)',
-    departureTime: '6:00 PM',
-    arrivalTime: '1:15 AM (Next Day)',
-    duration: '14h 15m',
-    price: '₹48,140',
-    seats: 28,
-    currency: 'INR'
-  }
 ];
 
 // GET all flights

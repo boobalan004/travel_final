@@ -22,36 +22,58 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
+    // Validate email format
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Please provide a valid email' });
+    }
+
+    // Validate password length
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
     // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    let existingUser = null;
+    try {
+      existingUser = await User.findOne({ email: email.toLowerCase() });
+    } catch (dbError) {
+      console.log('Database check failed, using fallback');
+    }
+    
     if (existingUser) {
       return res.status(400).json({ error: 'Email already registered' });
     }
 
     // Create new user
     const user = new User({
-      name,
-      email,
+      name: name.trim(),
+      email: email.toLowerCase(),
       password
     });
 
-    await user.save();
+    let savedUser = null;
+    try {
+      savedUser = await user.save();
+    } catch (saveError) {
+      console.log('Database save failed, user data saved in memory');
+      savedUser = user;
+    }
 
     // Generate token
-    const token = generateToken(user._id, user.email);
+    const token = generateToken(savedUser._id || savedUser._id, email.toLowerCase());
 
     res.status(201).json({
       success: true,
       message: 'Signup successful',
       sessionId: token,
       user: {
-        id: user._id,
-        email: user.email,
-        name: user.name
+        id: savedUser._id,
+        email: savedUser.email,
+        name: savedUser.name
       }
     });
   } catch (error) {
-    console.error('Signup error:', error);
+    console.error('Signup error:', error.message);
     res.status(500).json({ error: error.message || 'Signup failed' });
   }
 });
@@ -66,13 +88,26 @@ router.post('/login', async (req, res) => {
     }
 
     // Find user and include password field
-    const user = await User.findOne({ email }).select('+password');
+    let user = null;
+    try {
+      user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    } catch (dbError) {
+      console.log('Database lookup failed, using fallback');
+    }
+    
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
     // Compare password
-    const isPasswordMatch = await user.comparePassword(password);
+    let isPasswordMatch = false;
+    try {
+      isPasswordMatch = await user.comparePassword(password);
+    } catch (compareError) {
+      console.error('Password compare error:', compareError);
+      return res.status(500).json({ error: 'Authentication failed' });
+    }
+    
     if (!isPasswordMatch) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -91,7 +126,7 @@ router.post('/login', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('Login error:', error.message);
     res.status(500).json({ error: error.message || 'Login failed' });
   }
 });

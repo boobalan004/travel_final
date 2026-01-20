@@ -10,7 +10,7 @@ const defaultDestinations = [
     rating: 4.9,
     reviews: 4156,
     price: "99600",
-    image: "/paris.jpg",
+    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&h=900&fit=crop&q=80&auto=format",
     currency: "INR"
   },
   {
@@ -21,7 +21,7 @@ const defaultDestinations = [
     rating: 4.8,
     reviews: 2415,
     price: "91300",
-    image: "/rome.jpg",
+    image: "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=1600&h=900&fit=crop&q=80&auto=format",
     currency: "INR"
   },
   {
@@ -32,7 +32,7 @@ const defaultDestinations = [
     rating: 4.8,
     reviews: 2687,
     price: "124500",
-    image: "/tokyo.jpg",
+    image: "https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=1600&h=900&fit=crop&q=80&auto=format",
     currency: "INR"
   },
   {
@@ -46,18 +46,6 @@ const defaultDestinations = [
     image: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&h=600&fit=crop",
     currency: "INR"
   },
-  {
-    id: 6,
-    name: "Sydney",
-    country: "Australia",
-    description: "Beaches, harbors and sunny escapes",
-    rating: 4.7,
-    reviews: 2174,
-    price: "107900",
-    image: "/sydney.jpg",
-    currency: "INR"
-  }
-  ,
   {
     id: 11,
     name: "Berlin",

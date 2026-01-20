@@ -1,7 +1,21 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const ServiceCard = ({ service, index }) => {
+  const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
+
+  const serviceIdMap = {
+    'Calculated Weather': 'weather',
+    'Best Flights': 'flights',
+    'Local Events': 'events',
+    'Customization': 'customization',
+  };
+
+  const handleLearnMore = () => {
+    const serviceId = serviceIdMap[service.title] || 'weather';
+    navigate(`/service-details/${serviceId}`);
+  };
 
   const getIcon = (iconType) => {
     const iconStyles = "w-20 h-20 transition-all duration-300";
@@ -103,11 +117,14 @@ const ServiceCard = ({ service, index }) => {
         </p>
 
         {/* Button */}
-        <button className={`w-full py-2.5 rounded-lg font-semibold transition-all duration-300 text-sm ${
-          isHovered
-            ? 'bg-white text-primary hover:bg-gray-100'
-            : 'bg-primary text-white hover:bg-orange-600'
-        }`}>
+        <button
+          onClick={handleLearnMore}
+          className={`w-full py-2.5 rounded-lg font-semibold transition-all duration-300 text-sm ${
+            isHovered
+              ? 'bg-white text-primary hover:bg-gray-100'
+              : 'bg-primary text-white hover:bg-orange-600'
+          }`}
+        >
           Learn More
         </button>
 

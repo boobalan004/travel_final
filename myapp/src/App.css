@@ -1,4 +1,23 @@
 /* =====================================================
+   SMOOTH NAVIGATION & PAGE TRANSITIONS
+   ===================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  scroll-behavior: smooth;
+}
+
+/* Smooth page transitions */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* =====================================================
    DESTINATION CARD VISUAL STANDARD GUIDE
    ===================================================== 
    

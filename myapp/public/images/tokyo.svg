@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="900" fill="#ECFEFF" />
+  <!-- Sun -->
+  <circle cx="200" cy="140" r="120" fill="#FB7185" opacity="0.95" />
+
+  <!-- Stylized pagoda / tower centered and scaled -->
+  <g transform="translate(680,160)">
+    <rect x="120" y="40" width="80" height="520" fill="#0EA5A4" rx="8" />
+    <path d="M40 120 H320 L290 100 H70 Z" fill="#0891B2" />
+    <rect x="0" y="420" width="720" height="240" fill="#E6FFFA" />
+  </g>
+</svg>

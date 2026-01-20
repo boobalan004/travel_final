@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import GenericToast from './GenericToast';
+import { BACKEND_URL } from '../config/api';
 
 const DestinationBookingModal = ({ destination, onClose, onSuccess }) => {
   const navigate = useNavigate();
@@ -130,7 +131,7 @@ const DestinationBookingModal = ({ destination, onClose, onSuccess }) => {
       };
 
       const response = await axios.post(
-        'http://localhost:5000/api/bookings/save',
+        `${BACKEND_URL}/api/bookings/save`,
         bookingData,
         {
           headers: {
@@ -186,7 +187,7 @@ const DestinationBookingModal = ({ destination, onClose, onSuccess }) => {
       };
 
       const response = await axios.post(
-        'http://localhost:5000/api/bookings/book-and-pay',
+        `${BACKEND_URL}/api/bookings/book-and-pay`,
         bookingData,
         {
           headers: {

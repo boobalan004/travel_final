@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const Hero = () => {
+const Hero = ({ onExploreClick }) => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [videoId, setVideoId] = useState("");
   const user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -89,7 +89,10 @@ const Hero = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <button className="px-8 md:px-10 py-3 md:py-4 bg-white text-black font-bold rounded-full shadow-lg hover:shadow-xl transition-shadow">
+              <button 
+                onClick={onExploreClick}
+                className="px-8 md:px-10 py-3 md:py-4 bg-white text-black font-bold rounded-full shadow-lg hover:shadow-xl transition-shadow hover:bg-gray-50 cursor-pointer"
+              >
                 Find out more
               </button>
 

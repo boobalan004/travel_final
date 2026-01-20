@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { BACKEND_URL } from '../config/api';
 import PriceSummary from './PriceSummary';
 import AddOnsSection from './AddOnsSection';
 import Toast from './Toast';
@@ -180,7 +181,7 @@ const BookingModal = ({ destination, onClose }) => {
 
       // Send booking to backend
       const response = await axios.post(
-        'http://localhost:5000/api/bookings',
+        `${BACKEND_URL}/api/bookings`,
         bookingData,
         {
           headers: {

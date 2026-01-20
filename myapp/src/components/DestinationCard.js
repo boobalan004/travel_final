@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { BACKEND_URL } from '../config/api';
 
 const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
   const navigate = useNavigate();
@@ -31,13 +32,12 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
 
   // Comprehensive image mapping with high-quality images
   const IMAGE_MAP = {
-    'Paris': '/paris.jpg',
-    'Tokyo': '/tokyo.jpg',
+    'Paris': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=480&fit=crop&q=80',
+    'Tokyo': 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=600&h=480&fit=crop&q=80',
     'New York': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&h=480&fit=crop&q=80',
     'Dubai': 'https://images.unsplash.com/photo-1512453475365-2d5c801ebc13?w=600&h=480&fit=crop&q=80',
-    'Barcelona': '/barcelona.jpg',
-    'Sydney': '/sydney.jpg',
-    'Rome': '/rome.jpg',
+    'Barcelona': 'https://images.unsplash.com/photo-1523818235-0f6a94642a4f?w=600&h=480&fit=crop&q=80',
+    'Rome': 'https://images.unsplash.com/photo-1543407266-6e31e0c6e20f?w=600&h=480&fit=crop&q=80',
     'London': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&h=480&fit=crop&q=80',
     'Amsterdam': 'https://images.unsplash.com/photo-1505228395891-9a51e7e86e81?w=600&h=480&fit=crop&q=80',
     'Bangkok': 'https://images.unsplash.com/photo-1552520206-7eccab78c147?w=600&h=480&fit=crop&q=80',
@@ -52,11 +52,89 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
     'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=480&fit=crop&q=80',
   ];
 
-  // Get image URL with guaranteed fallback
-  const getImageUrl = () => {
-    if (!destination?.name) return FALLBACK_IMAGES[0];
-    return IMAGE_MAP[destination.name] || FALLBACK_IMAGES[Math.floor(Math.random() * FALLBACK_IMAGES.length)];
-  };
+  // Computed image URL state - supports direct links, local paths, or generated images via backend
+  const [computedImageUrl, setComputedImageUrl] = useState(() => {
+    // initial quick guess from destination.image or IMAGE_MAP
+    if (destination?.image) {
+      return destination.image;
+    }
+    if (destination?.name && IMAGE_MAP[destination.name]) return IMAGE_MAP[destination.name];
+    return FALLBACK_IMAGES[0];
+  });
+
+  // Update computedImageUrl when destination changes. Supports:
+  // - direct http(s) image links
+  // - relative local paths (e.g. /images/foo.jpg)
+  // - generate:<prompt> which POSTs to backend /api/images/generate and returns a URL
+  useEffect(() => {
+    let mounted = true;
+    const loadImageForDestination = async () => {
+      setShowSkeleton(true);
+      setImageLoaded(false);
+      setImageError(false);
+
+      const imgField = destination?.image;
+
+      try {
+        if (imgField && typeof imgField === 'string') {
+          const trimmed = imgField.trim();
+
+          // generate:<prompt> syntax
+          if (trimmed.toLowerCase().startsWith('generate:')) {
+            const prompt = trimmed.slice('generate:'.length).trim() || destination?.name || 'travel';
+            try {
+              const resp = await axios.post(`${BACKEND_URL}/api/images/generate`, { prompt });
+              if (mounted && resp?.data?.success && resp.data.url) {
+                setComputedImageUrl(resp.data.url);
+                return;
+              }
+            } catch (err) {
+              console.warn('Image generation failed, falling back to map:', err?.message || err);
+            }
+          }
+
+          // Data URI - use as-is
+          if (/^data:image\/[a-z]+;base64,/.test(trimmed)) {
+            setComputedImageUrl(trimmed);
+            return;
+          }
+
+          // Direct absolute URL (http/https) or absolute path (/images/...)
+          if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+            setComputedImageUrl(trimmed);
+            return;
+          }
+
+          // If user provided a filename (e.g. "paris.jpg" or "images/paris.jpg"),
+          // resolve it to the public folder so the card can load it automatically.
+          // - "paris.jpg" => "/images/paris.jpg"
+          // - "images/paris.jpg" => "/images/paris.jpg"
+          // - "folder/name.jpg" => "/folder/name.jpg"
+          if (/^[^\s]+\.(jpg|jpeg|png|svg|webp|gif)$/i.test(trimmed) || /^[^\/]+\/.+\.(jpg|jpeg|png|svg|webp|gif)$/i.test(trimmed)) {
+            let resolved = trimmed;
+            // If it's a bare filename without a slash, prefix with /images/
+            if (!trimmed.includes('/')) resolved = `/images/${trimmed}`;
+            // Ensure leading slash
+            if (!resolved.startsWith('/')) resolved = `/${resolved}`;
+            setComputedImageUrl(resolved);
+            return;
+          }
+        }
+
+        // No image field - fall back to mapping or random fallback
+        if (destination?.name && IMAGE_MAP[destination.name]) {
+          setComputedImageUrl(IMAGE_MAP[destination.name]);
+        } else {
+          setComputedImageUrl(FALLBACK_IMAGES[Math.floor(Math.random() * FALLBACK_IMAGES.length)]);
+        }
+      } finally {
+        if (mounted) setShowSkeleton(false);
+      }
+    };
+
+    loadImageForDestination();
+    return () => { mounted = false; };
+  }, [destination?.id, destination?.image]);
 
   // Country flag mapping
   const COUNTRY_FLAGS = {
@@ -91,7 +169,7 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
   // Get flag emoji with fallback
   const countryFlag = COUNTRY_FLAGS[destinationCountry] || '🌍';
   const tag = getTag();
-  const imageUrl = getImageUrl();
+  const imageUrl = computedImageUrl;
 
   // Handle image load
   const handleImageLoad = () => {
@@ -134,7 +212,7 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
     try {
       const token = localStorage.getItem('token');
       const response = await axios.post(
-        'http://localhost:5000/api/bookings/save',
+        `${BACKEND_URL}/api/bookings/save`,
         {
           destinationId: destination?.id || destination?.name,
           destinationName,
@@ -174,7 +252,7 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
     try {
       const token = localStorage.getItem('token');
       const response = await axios.post(
-        'http://localhost:5000/api/bookings/book',
+        `${BACKEND_URL}/api/bookings/book`,
         {
           destinationId: destination?.id || destination?.name,
           destinationName,
@@ -216,7 +294,7 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
       // First, find the user's booking for this destination
       const token = localStorage.getItem('token');
       const bookingsResponse = await axios.get(
-        'http://localhost:5000/api/bookings/my',
+        `${BACKEND_URL}/api/bookings/my`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -238,7 +316,7 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
 
       // Process payment
       const paymentResponse = await axios.post(
-        'http://localhost:5000/api/bookings/pay',
+        `${BACKEND_URL}/api/bookings/pay`,
         {
           bookingId: booking._id
         },
@@ -272,71 +350,47 @@ const DestinationCard = ({ destination, isLoggedIn, onBookClick }) => {
       role="article"
       aria-label={`Destination: ${destinationName}, ${destinationCountry}`}
     >
-      {/* ========== HERO IMAGE SECTION (FIXED HEIGHT: 288px) ========== */}
-      <div className="relative w-full h-72 overflow-hidden bg-gradient-to-br from-slate-200 to-slate-300 flex-shrink-0">
-        {/* Skeleton Loader - Always visible while loading or on error */}
+      {/* ========== HERO IMAGE SECTION - SINGLE IMAGE AT TOP ========== */}
+      <div className="relative w-full h-72 overflow-hidden rounded-t-2xl flex-shrink-0 bg-gradient-to-br from-slate-200 to-slate-300">
+        {/* Skeleton Loader */}
         {showSkeleton && (
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-200 via-gray-100 to-gray-200 animate-pulse z-20" />
+          <div className="absolute inset-0 bg-gradient-to-br from-gray-200 via-gray-100 to-gray-200 animate-pulse z-10" />
         )}
 
-        {/* Image or Fallback - Always renders */}
+        {/* Single Image - Render Only Once */}
         {!imageError ? (
           <img
             src={imageUrl}
             alt={`${destinationName}, ${destinationCountry}`}
             onLoad={handleImageLoad}
             onError={handleImageError}
-            className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             loading="lazy"
           />
         ) : (
-          // Gradient Fallback with Travel Icon
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-purple-100 relative overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl" />
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl" />
-            </div>
-            
-            {/* Icon */}
-            <svg 
-              className="w-20 h-20 text-blue-500 relative z-10" 
-              fill="currentColor" 
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-            >
+          <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-purple-100">
+            <svg className="w-20 h-20 text-blue-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10.894 2.553a.75.75 0 00-1.788 0l-.894 4.771h-4.927a.75.75 0 000 1.5h4.194l-.323 1.724h-3.871a.75.75 0 000 1.5h3.138l-.893 4.771a.75.75 0 101.482.264l.821-4.4h4.822l-.894 4.771a.75.75 0 101.482.264l.821-4.4h3.871a.75.75 0 000-1.5h-3.138l.323-1.724h3.871a.75.75 0 000-1.5h-4.194l.894-4.771a.75.75 0 00-1.482-.264l-.821 4.4h-4.822l.894-4.771z" />
             </svg>
           </div>
         )}
 
-        {/* ========== BADGE SECTION - TOP OVERLAY ========== */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start z-30">
-          {/* Tag Badge (Left) */}
-          <span 
-            className={`px-3 py-1 rounded-full text-xs font-bold transition-transform duration-300 group-hover:scale-105 ${tag.color}`}
-            aria-label={`Tag: ${tag.text}`}
-          >
+        {/* Tag Badge - Top Left */}
+        <div className="absolute top-4 left-4 z-20">
+          <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold transition-transform duration-300 group-hover:scale-105 ${tag.color}`} aria-label={`Tag: ${tag.text}`}>
             {tag.text}
           </span>
-          
-          {/* Country Flag Badge (Right) */}
-          <div 
-            className="bg-white bg-opacity-95 rounded-full p-2 shadow-md hover:bg-opacity-100 transition-all duration-300"
-            title={destinationCountry}
-            aria-label={`Country: ${destinationCountry}`}
-          >
-            <span className="text-2xl block" role="img">{countryFlag}</span>
-          </div>
         </div>
 
-        {/* ========== RATING BADGE - BOTTOM RIGHT ========== */}
-        <div 
-          className="absolute bottom-4 right-4 bg-white bg-opacity-95 rounded-lg px-3 py-1.5 shadow-md flex items-center gap-1.5 hover:bg-opacity-100 transition-all duration-300"
-          aria-label={`Rating: ${destinationRating} out of 5 stars`}
-        >
+        {/* Country Flag Badge - Top Right */}
+        <div className="absolute top-4 right-4 z-20 bg-white bg-opacity-95 rounded-full p-2 shadow-md hover:bg-opacity-100 transition-all duration-300" title={destinationCountry} aria-label={`Country: ${destinationCountry}`}>
+          <span className="text-2xl block" role="img">{countryFlag}</span>
+        </div>
+
+        {/* Rating Badge - Bottom Right */}
+        <div className="absolute bottom-4 right-4 z-20 bg-white bg-opacity-95 rounded-lg px-3 py-1.5 shadow-md flex items-center gap-1.5 hover:bg-opacity-100 transition-all duration-300" aria-label={`Rating: ${destinationRating} out of 5 stars`}>
           <svg className="w-4 h-4 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>

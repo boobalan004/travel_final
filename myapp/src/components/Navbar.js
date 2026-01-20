@@ -6,11 +6,6 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [user, setUser] = useState(JSON.parse(localStorage.getItem('user') || 'null'));
-
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const [selectedLang, setSelectedLang] = useState("English");
-
-  const languages = ["English", "Hindi", "Kannada", "Malayalam", "Tamil", "Telugu"];
   
   // User avatar initials
   const getUserInitials = () => {
@@ -19,9 +14,6 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    const saved = localStorage.getItem("lang");
-    if (saved) setSelectedLang(saved);
-    
     // Listen for storage changes to sync login state across tabs
     const handleStorageChange = () => {
       setUser(JSON.parse(localStorage.getItem('user') || 'null'));
@@ -219,48 +211,17 @@ const Navbar = () => {
               onClick={() => handleProtectedNavigation('/bookings')}
               user={user}
             />
+            <NavTabItem
+              label="IPConfig"
+              path="/ipconfig"
+              isActive={location.pathname === '/ipconfig'}
+              onClick={() => handleProtectedNavigation('/ipconfig')}
+              user={user}
+            />
           </div>
 
-          {/* RIGHT GROUP: Language + Logout/Auth + Avatar */}
+          {/* RIGHT GROUP: Logout/Auth + Avatar */}
           <div className="flex items-center gap-4">
-            {/* Language Selector */}
-            <div className="relative hidden sm:block">
-              <button
-                onClick={() => setLanguageOpen(!languageOpen)}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-md"
-              >
-                <svg className="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5.951-1.429 5.951 1.429a1 1 0 001.169-1.409l-7-14z"/>
-                </svg>
-                <span className="hidden sm:inline">{selectedLang}</span>
-                <svg className="w-4 h-4 text-gray-400 ml-1" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd"/>
-                </svg>
-              </button>
-
-              {languageOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
-                  {languages.map((lang) => (
-                    <button
-                      key={lang}
-                      onClick={() => {
-                        setSelectedLang(lang);
-                        localStorage.setItem("lang", lang);
-                        setLanguageOpen(false);
-                      }}
-                      className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors duration-150 ${
-                        selectedLang === lang
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {lang}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* Auth Actions or User Avatar */}
             {user ? (
               <button
@@ -326,29 +287,6 @@ const Navbar = () => {
                 onClick={() => { handleProtectedNavigation('/bookings'); setIsMenuOpen(false); }}
                 user={user}
               />
-
-              {/* Mobile Language Selector */}
-              <div className="pt-4 border-t border-gray-200 mt-4">
-                <div className="space-y-2">
-                  {languages.map((lang) => (
-                    <button
-                      key={lang}
-                      onClick={() => {
-                        setSelectedLang(lang);
-                        localStorage.setItem("lang", lang);
-                        setIsMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2.5 text-sm font-medium rounded-md transition-colors duration-150 ${
-                        selectedLang === lang
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {lang}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
               {/* Mobile Auth Actions */}
               {user ? (

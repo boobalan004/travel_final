@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="900" fill="#FFF7ED" />
+  <!-- Colosseum simplified - full width and centered -->
+  <g transform="translate(200,140)">
+    <ellipse cx="600" cy="220" rx="600" ry="180" fill="#FCD34D" opacity="0.12"/>
+    <rect x="80" y="120" width="1200" height="320" rx="80" fill="#FB923C" />
+    <g fill="#C2410C" opacity="0.95">
+      <rect x="160" y="160" width="120" height="220" rx="16"/>
+      <rect x="320" y="160" width="120" height="220" rx="16"/>
+      <rect x="480" y="160" width="120" height="220" rx="16"/>
+      <rect x="640" y="160" width="120" height="220" rx="16"/>
+      <rect x="800" y="160" width="120" height="220" rx="16"/>
+      <rect x="960" y="160" width="120" height="220" rx="16"/>
+    </g>
+  </g>
+  <rect x="0" y="720" width="1600" height="180" fill="#F3F4F6" />
+</svg>

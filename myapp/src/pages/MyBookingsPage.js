@@ -4,6 +4,7 @@ import axios from 'axios';
 import Footer from '../components/Footer';
 import Toast from '../components/Toast';
 import SkeletonLoader from '../components/SkeletonLoader';
+import { BACKEND_URL } from '../config/api';
 
 function MyBookingsPage() {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ function MyBookingsPage() {
 
       console.log('🔵 [PAYMENT] Sending payment request to backend...');
       const response = await axios.post(
-        `http://localhost:5000/api/bookings/${bookingId}/payment`,
+        `${BACKEND_URL}/api/bookings/${bookingId}/payment`,
         {
           paymentMethod: paymentMethod,
           cardData: paymentMethod === 'card' ? { /* card details would go here */ } : {}
@@ -127,7 +128,7 @@ function MyBookingsPage() {
       // Fetch user's bookings
       console.log('🔵 [MY_BOOKINGS] Sending GET request to /api/bookings/my');
       const response = await axios.get(
-        'http://localhost:5000/api/bookings/my',
+        `${BACKEND_URL}/api/bookings/my`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -177,7 +178,7 @@ function MyBookingsPage() {
       const token = localStorage.getItem('token') || localStorage.getItem('sessionId') || localStorage.getItem('authToken');
 
       const response = await axios.put(
-        `http://localhost:5000/api/bookings/${bookingId}`,
+        `${BACKEND_URL}/api/bookings/${bookingId}`,
         { bookingStatus: 'Cancelled' },
         {
           headers: {

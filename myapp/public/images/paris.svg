@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1">
+      <stop offset="0" stop-color="#FEF3C7" />
+      <stop offset="1" stop-color="#FBCFE8" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)" />
+
+  <!-- Large decorative clouds -->
+  <g opacity="0.85" fill="#FFFFFF">
+    <ellipse cx="1280" cy="120" rx="220" ry="70" />
+    <ellipse cx="1400" cy="90" rx="140" ry="50" />
+  </g>
+
+  <!-- Stylized Eiffel Tower (centered, scaled to occupy area) -->
+  <g transform="translate(720,140)">
+    <rect x="40" y="40" width="40" height="420" fill="#0F172A" rx="6" />
+    <path d="M0 60 L120 60 L90 40 L30 40 Z" fill="#0F172A"/>
+    <path d="M-120 420 L240 420 L230 460 L-110 460 Z" fill="#0B1220" opacity="0.95"/>
+    <path d="M-80 140 Q60 20 200 140" stroke="#0B1220" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Foreground band -->
+  <rect x="0" y="700" width="1600" height="200" fill="#F3F4F6" />
+</svg>

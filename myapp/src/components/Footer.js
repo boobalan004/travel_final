@@ -1,34 +1,47 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const navigate = useNavigate();
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  // Smooth navigation handler for footer links
+  const handleNavigation = (path) => {
+    setIsNavigating(true);
+    setTimeout(() => {
+      navigate(path);
+      setIsNavigating(false);
+    }, 300);
+  };
 
   const footerSections = [
     {
       title: 'Company',
       links: [
-        { label: 'About Us', href: '#' },
-        { label: 'Careers', href: '#' },
-        { label: 'Blog', href: '#' },
-        { label: 'Press', href: '#' },
+        { label: 'About Us', href: '/about-us' },
+        { label: 'Careers', href: '/careers' },
+        { label: 'Blog', href: '/blog' },
+        { label: 'Press', href: '/press' },
       ],
     },
     {
       title: 'Support',
       links: [
-        { label: 'Help Center', href: '#' },
-        { label: 'Contact Us', href: '#' },
-        { label: 'FAQ', href: '#' },
-        { label: 'Community', href: '#' },
+        { label: 'Help Center', href: '/help-center' },
+        { label: 'Contact Us', href: '/contact-us' },
+        { label: 'FAQ', href: '/faq' },
+        { label: 'Community', href: '/community' },
       ],
     },
     {
       title: 'Legal',
       links: [
-        { label: 'Privacy Policy', href: '#' },
-        { label: 'Terms of Service', href: '#' },
-        { label: 'Cookie Policy', href: '#' },
-        { label: 'Accessibility', href: '#' },
+        { label: 'Privacy Policy', href: '/privacy-policy' },
+        { label: 'Terms of Service', href: '/terms-of-service' },
+        { label: 'Cookie Policy', href: '/cookie-policy' },
+        { label: 'Accessibility', href: '/accessibility' },
       ],
     },
   ];
@@ -103,35 +116,59 @@ const Footer = () => {
 
           {/* Footer Links Sections */}
           {footerSections.map((section, idx) => (
-            <div key={idx} className="lg:col-span-1">
+            <motion.div 
+              key={idx} 
+              className="lg:col-span-1"
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1, duration: 0.5 }}
+              viewport={{ once: true }}
+            >
               <h4 className="font-semibold text-sm uppercase tracking-widest text-slate-300 mb-6">
                 {section.title}
               </h4>
               <ul className="space-y-4">
                 {section.links.map((link, linkIdx) => (
-                  <li key={linkIdx}>
-                    <a
-                      href={link.href}
-                      className="text-slate-400 text-sm hover:text-white transition-colors duration-300 relative group"
+                  <motion.li 
+                    key={linkIdx}
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ delay: linkIdx * 0.05, duration: 0.3 }}
+                    viewport={{ once: true }}
+                  >
+                    <motion.p
+                      onClick={() => handleNavigation(link.href)}
+                      className="text-slate-400 text-sm hover:text-orange-400 transition-colors duration-300 cursor-pointer"
+                      whileHover={{ x: 2 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                     >
                       {link.label}
-                      <span className="absolute bottom-0 left-0 w-0 h-px bg-gradient-to-r from-orange-400 to-red-400 group-hover:w-full transition-all duration-300"></span>
-                    </a>
-                  </li>
+                    </motion.p>
+                  </motion.li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
 
           {/* Download Apps */}
-          <div className="lg:col-span-1">
+          <motion.div 
+            className="lg:col-span-1"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+            viewport={{ once: true }}
+          >
             <h4 className="font-semibold text-sm uppercase tracking-widest text-slate-300 mb-6">
               Download App
             </h4>
             <div className="space-y-3">
-              <a
+              <motion.a
                 href="#"
                 className="group block p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 hover:border-orange-500/50 transition-all duration-300 hover:from-slate-800/80 hover:to-slate-900/80"
+                whileHover={{ y: -4, boxShadow: '0 20px 25px -5px rgba(249, 115, 22, 0.1)' }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2, type: 'spring', stiffness: 300 }}
               >
                 <div className="flex items-center gap-3">
                   <div className="flex-shrink-0">
@@ -144,10 +181,13 @@ const Footer = () => {
                     <p className="font-semibold text-slate-200 group-hover:text-white transition-colors">App Store</p>
                   </div>
                 </div>
-              </a>
-              <a
+              </motion.a>
+              <motion.a
                 href="#"
                 className="group block p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 hover:border-orange-500/50 transition-all duration-300 hover:from-slate-800/80 hover:to-slate-900/80"
+                whileHover={{ y: -4, boxShadow: '0 20px 25px -5px rgba(249, 115, 22, 0.1)' }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2, type: 'spring', stiffness: 300 }}
               >
                 <div className="flex items-center gap-3">
                   <div className="flex-shrink-0">
@@ -160,9 +200,9 @@ const Footer = () => {
                     <p className="font-semibold text-slate-200 group-hover:text-white transition-colors">Google Play</p>
                   </div>
                 </div>
-              </a>
+              </motion.a>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Bottom Footer */}
@@ -192,15 +232,35 @@ const Footer = () => {
 
             {/* Bottom Links */}
             <div className="flex justify-center lg:justify-end gap-6 text-xs text-slate-400">
-              <a href="#" className="hover:text-slate-200 transition-colors duration-300 hover:underline">
+              <motion.p
+                onClick={() => handleNavigation('/privacy-policy')}
+                className="hover:text-orange-400 transition-colors duration-300 cursor-pointer"
+                whileHover={{ scale: 1.05, color: '#fb923c' }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
                 Privacy
-              </a>
-              <a href="#" className="hover:text-slate-200 transition-colors duration-300 hover:underline">
+              </motion.p>
+              <span className="text-slate-600">•</span>
+              <motion.p
+                onClick={() => handleNavigation('/terms-of-service')}
+                className="hover:text-orange-400 transition-colors duration-300 cursor-pointer"
+                whileHover={{ scale: 1.05, color: '#fb923c' }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
                 Terms
-              </a>
-              <a href="#" className="hover:text-slate-200 transition-colors duration-300 hover:underline">
+              </motion.p>
+              <span className="text-slate-600">•</span>
+              <motion.p
+                onClick={() => handleNavigation('/cookie-policy')}
+                className="hover:text-orange-400 transition-colors duration-300 cursor-pointer"
+                whileHover={{ scale: 1.05, color: '#fb923c' }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
                 Cookies
-              </a>
+              </motion.p>
             </div>
           </div>
         </div>

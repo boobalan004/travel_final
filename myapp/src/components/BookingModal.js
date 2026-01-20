@@ -4,6 +4,7 @@ import axios from 'axios';
 import PriceSummary from './PriceSummary';
 import AddOnsSection from './AddOnsSection';
 import Toast from './Toast';
+import { BACKEND_URL } from '../config/api';
 
 // THIS FILE HAS BEEN COMPLETELY REWRITTEN - Full 4-step booking flow
 const BookingModal = ({ destination, onClose }) => {
@@ -218,13 +219,13 @@ const BookingModal = ({ destination, onClose }) => {
       };
 
       console.log('📤 [BOOKING] Sending booking data to backend:', bookingData);
-      console.log('📤 [BOOKING] API Endpoint: http://localhost:5000/api/bookings');
+      console.log('📤 [BOOKING] API Endpoint: ' + BACKEND_URL + '/api/bookings');
       console.log('📤 [BOOKING] Authorization header: Bearer [TOKEN]');
 
       // STEP 5: Send booking to backend with PENDING_PAYMENT status
       console.log('🔵 [BOOKING] Sending POST request to backend...');
       const response = await axios.post(
-        'http://localhost:5000/api/bookings',
+        `${BACKEND_URL}/api/bookings`,
         bookingData,
         {
           headers: {

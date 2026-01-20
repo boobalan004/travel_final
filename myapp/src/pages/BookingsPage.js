@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Footer from '../components/Footer';
 import SkeletonLoader from '../components/SkeletonLoader';
+import { BACKEND_URL } from '../config/api';
 
 function BookingsPage() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ function BookingsPage() {
 
       // Fetch user's bookings
       const response = await axios.get(
-        'http://localhost:5000/api/bookings/my',
+        `${BACKEND_URL}/api/bookings/my`,
         {
           headers: {
             'Authorization': `Bearer ${token}`
@@ -64,7 +65,7 @@ function BookingsPage() {
       const token = localStorage.getItem('sessionId') || localStorage.getItem('authToken');
 
       const response = await axios.put(
-        `http://localhost:5000/api/bookings/${bookingId}`,
+        `${BACKEND_URL}/api/bookings/${bookingId}`,
         { bookingStatus: 'Cancelled' },
         {
           headers: {

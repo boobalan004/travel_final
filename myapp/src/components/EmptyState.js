@@ -69,7 +69,7 @@ const EmptyState = ({ searchTerm, selectedCountry, onReset }) => {
           Popular Destinations
         </h4>
         <div className="grid grid-cols-3 gap-2">
-          {['Paris', 'Tokyo', 'New York', 'Dubai', 'Sydney', 'Barcelona'].map((dest) => (
+          {['Paris', 'Tokyo', 'New York', 'Dubai', 'Barcelona'].map((dest) => (
             <button
               key={dest}
               className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium rounded-lg text-sm transition-colors duration-200"

@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
+// In-memory fallback for when MongoDB is not available
+let users = [];
+
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -46,4 +49,43 @@ userSchema.methods.comparePassword = async function(enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+const UserModel = mongoose.model('User', userSchema);
+
+// Wrap the model with fallback logic for development
+const originalFindOne = UserModel.findOne;
+const originalCreate = UserModel.create;
+const originalSave = UserModel.prototype.save;
+
+UserModel.findOne = function(...args) {
+  try {
+    return originalFindOne.apply(this, args);
+  } catch (err) {
+    // Fallback to in-memory storage
+    const query = args[0] || {};
+    const email = query.email?.toLowerCase?.() || query.email;
+    if (email) {
+      const user = users.find(u => u.email === email);
+      return Promise.resolve(user ? { ...user, comparePassword: async (pwd) => await bcrypt.compare(pwd, user.password) } : null);
+    }
+    return Promise.resolve(null);
+  }
+};
+
+UserModel.prototype.save = async function() {
+  try {
+    return await originalSave.call(this);
+  } catch (err) {
+    // Fallback to in-memory storage
+    const userData = {
+      _id: new mongoose.Types.ObjectId().toString(),
+      name: this.name,
+      email: this.email?.toLowerCase?.() || this.email,
+      password: this.password,
+      createdAt: this.createdAt || new Date()
+    };
+    users.push(userData);
+    return userData;
+  }
+};
+
+module.exports = UserModel;

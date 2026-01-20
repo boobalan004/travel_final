@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../config/api';
 
 const Destinations = () => {
   const [destinations, setDestinations] = useState([]);
@@ -8,7 +9,7 @@ const Destinations = () => {
   useEffect(() => {
     const fetchDestinations = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/destinations');
+        const response = await fetch(`${BACKEND_URL}/api/destinations`);
         if (!response.ok) throw new Error('Failed to fetch destinations');
         const data = await response.json();
         console.log('🟢 [DESTINATIONS] API Response:', data);
@@ -40,18 +41,17 @@ const Destinations = () => {
 
   const getImageUrl = (destinationName) => {
     const nameMap = {
-      'Paris': '/paris.jpg',
-      'Rome': '/rome.jpg',
-      'Tokyo': '/tokyo.jpg',
-      'New York': '/newyork.jpg',
-      'Sydney': '/sydney.jpg',
-      'Los Angeles': '/losangeles.jpg',
-      'Berlin': '/berlin.jpg',
-      'Venice': '/venice.jpg',
-      'Amsterdam': '/amsterdam.jpg',
-      'Singapore': '/singapore.jpg'
+      'Paris': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Rome': 'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Tokyo': 'https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=1200&h=900&fit=crop&q=80&auto=format',
+      'New York': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Los Angeles': 'https://images.unsplash.com/photo-1505765051173-6f6b6f3d6b8b?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Berlin': 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Venice': 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Amsterdam': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=900&fit=crop&q=80&auto=format',
+      'Singapore': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1200&h=900&fit=crop&q=80&auto=format'
     };
-    return nameMap[destinationName] || '/default-destination.jpg';
+    return nameMap[destinationName] || 'https://images.unsplash.com/photo-1500375592092-40eb7e9c1b16?w=1200&h=900&fit=crop&q=80&auto=format';
   };
 
   return (
@@ -65,7 +65,7 @@ const Destinations = () => {
             <div key={destination.id} className="bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-transform duration-300 shadow-lg flex flex-col h-full">
               <div 
                 className="h-40 bg-cover bg-center relative flex items-center justify-center"
-                style={{ backgroundImage: `url('${getImageUrl(destination.name)}')` }}
+                style={{ backgroundImage: `url('${destination.image || getImageUrl(destination.name)}')` }}
               >
                 <div className="absolute inset-0 bg-black bg-opacity-40"></div>
                 <span className="text-5xl relative z-10">{destination.emoji}</span>
